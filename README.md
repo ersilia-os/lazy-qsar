@@ -257,7 +257,10 @@ For multi-endpoint prediction across multiple model directories, see [Ersilia Mo
 
 A checkpoint holds model parameters and summary statistics: tree splits, coefficients,
 scaler and applicability-domain parameters, calibration and cutoff values, and
-out-of-fold metrics.
+out-of-fold metrics. Some of these are sorted lists of out-of-fold model outputs, used to
+compute ranks and scores, with up to one entry per training molecule (at most 10,000).
+These lists hold no structures, descriptors or measured values, and do not keep the
+order of the training data.
 
 The exception is a **kernel support vector machine** (SVM). A kernel SVM predicts by
 comparing each new molecule with its *support vectors*, which are rows of the training
