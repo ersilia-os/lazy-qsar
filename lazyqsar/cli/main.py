@@ -225,7 +225,11 @@ def _cmd_fit(args):
     from ..api.fit import fit
 
     # Passed only when given, so the default lives in one place: `fit`'s signature.
-    extra = {"allow_kernel_svm": True} if args.allow_kernel_svm else {}
+    extra = (
+        {}
+        if args.allow_kernel_svm is None
+        else {"allow_kernel_svm": args.allow_kernel_svm}
+    )
     fit(
         data_dir=args.input,
         model_dir=args.output,
@@ -466,12 +470,13 @@ def main():
         help="Text file listing task names (CSV stems) to fit, one per line. Fits all tasks if omitted.",
     )
     p_fit.add_argument(
-        "--allow_kernel_svm",
-        action="store_true",
+        "--no_kernel_svm",
+        dest="allow_kernel_svm",
+        action="store_false",
+        default=None,
         help=(
-            "Allow the SVM head. A kernel SVM stores training rows (its support "
-            "vectors) in the checkpoint, so use it only when the training data can be "
-            "shared."
+            "Do not fit the SVM head. A kernel SVM stores training rows (its support "
+            "vectors) in the checkpoint; use this when the training data is private."
         ),
     )
 

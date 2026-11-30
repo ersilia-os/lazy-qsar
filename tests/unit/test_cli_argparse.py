@@ -77,9 +77,20 @@ def test_fit_forwards_allow_kernel_svm_only_when_given(monkeypatch, recorder):
     monkeypatch.setattr(fit_api, "fit", recorder)
     base = ("fit", "--task", "classification", "--input", "d", "--output", "m")
     run(monkeypatch, *base)
-    run(monkeypatch, *base, "--allow_kernel_svm")
+    run(monkeypatch, *base, "--no_kernel_svm")
     assert "allow_kernel_svm" not in recorder.calls[0]
-    assert recorder.calls[1]["allow_kernel_svm"] is True
+    assert recorder.calls[1]["allow_kernel_svm"] is False
+
+
+def test_fit_has_no_allow_kernel_svm_flag(monkeypatch, recorder):
+    # The SVM head is on by default, so the CLI only offers the way to turn it off.
+    import lazyqsar.api.classifier_fit as fit_api
+
+    monkeypatch.setattr(fit_api, "fit", recorder)
+    base = ("fit", "--task", "classification", "--input", "d", "--output", "m")
+    with pytest.raises(SystemExit):
+        run(monkeypatch, *base, "--allow_kernel_svm")
+    assert recorder.calls == []
 
 
 def test_regression_fit_forwards_the_task(monkeypatch, recorder):
