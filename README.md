@@ -261,6 +261,9 @@ out-of-fold metrics. Some of these are sorted lists of out-of-fold model outputs
 compute ranks and scores, with up to one entry per training molecule (at most 10,000).
 These lists hold no structures, descriptors or measured values, and do not keep the
 order of the training data.
+Regression models fitted from SMILES also store the mean, standard deviation, minimum and
+maximum of the training target (`y_summary` in `metadata.json`), so two measured values,
+the lowest and the highest, can be read from the checkpoint.
 
 The exception is a **kernel support vector machine** (SVM). A kernel SVM predicts by
 comparing each new molecule with its *support vectors*, which are rows of the training
