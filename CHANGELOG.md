@@ -5,6 +5,32 @@ All notable changes to this project are documented here. Versions follow
 against is versioned separately and its id is recorded in every checkpoint's
 `pooled_ranker.library`.
 
+## 3.9.6
+
+The reference library is unchanged (`lazyqsar_reference_v2`). Fits and predictions are
+unchanged by default; checkpoints from earlier versions load and predict as before.
+
+### Added
+
+- **`allow_kernel_svm`** (default `True`) on `LazyQSAR`, `LazyClassifierQSAR`,
+  `LazyRegressorQSAR`, `LazyClassifier`, `LazyRegressor` and `lazyqsar.api.fit`, and
+  **`--no_kernel_svm`** on `lazyqsar fit` (#73). A kernel SVM predicts by comparing each
+  molecule with its support vectors, which are rows of the (preprocessed) training
+  matrix, so its ONNX graph stores them: a shared checkpoint with an `svc` or `svr` head
+  exposes part of its training data. Across the 196 ChEMBL antimicrobial models (fitted
+  with 3.9.x), 132 carry at least one kernel SVC, storing about 400 training rows per head
+  (median; up to about 2,800). **Set it to `False` for models trained on private data.**
+  The whole SVM head is then dropped, kernel and linear alike, and the other heads are
+  chosen as before. For regression up to 2,000 compounds this gives `lr + xgb`, about
+  1.3% higher RMSE than the kernel SVR stack between 600 and 2,000 compounds
+  (`docs/regression.md`). The setting is recorded in every `metadata.json` and
+  `portfolio.json`; files written before 3.9.6 read as `True`.
+- README section "What a checkpoint contains", including how to tell whether an existing
+  checkpoint stores training rows.
+- Tests that search every saved ONNX graph for training rows, at feature and SMILES level,
+  and a test that pins the SVM head on by default.
+- `dev/benchmarks/regression/run.py --allow-kernel-svm / --no-allow-kernel-svm`.
+
 ## 3.9.5
 
 Descriptors and fits are unchanged.
