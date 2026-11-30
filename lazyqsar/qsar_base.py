@@ -362,7 +362,8 @@ class _QSARBase(_EnsemblePredictMixin):
             Whether the SVM head may be fitted. A kernel SVM stores its support vectors,
             which are training rows, in the saved ONNX graph, so a shared checkpoint
             would expose part of the training data. When False, no SVM head is fitted
-            at all (neither kernel nor linear).
+            at all (neither kernel nor linear). Default True; set it to False for
+            models trained on private data.
         """
         assert mode in ("fast", "slow"), (
             f"Mode '{mode}' not recognized. Choose from 'fast' or 'slow'."

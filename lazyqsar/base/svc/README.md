@@ -3,6 +3,11 @@
 Support Vector Classifier with automatic kernel and `C` selection from dataset profiling,
 then a four-way portfolio comparison — no grid search, no manual tuning.
 
+> **Training rows in the checkpoint.** A kernel SVM's ONNX graph stores its support
+> vectors, which are rows of the training matrix. For models trained on private data, fit
+> the pipeline with `allow_kernel_svm=False` (or `lazyqsar fit --no_kernel_svm`) so no
+> SVM head is fitted; see "What a checkpoint contains" in the main README.
+
 ## Classes
 
 | Class | Description |

@@ -155,6 +155,11 @@ former 5 MB cap was exceeded from about 700 rows, and the head fell back to a Li
 The kernel is worth about 0.9% RMSE in this range, so the SVR's cap is now 20 MB on
 disk, which admits the kernel across the whole range at a median of 8.5 MB per head.
 
+The stored support vectors are training rows, so `allow_kernel_svm=False` leaves the SVR
+out for models trained on private data. The selector then fits `lr + xgb` up to 5,000
+rows. From the table, that stack's RMSE is about 1.3% higher than the kernel SVR stack's
+in this range (+0.39% against −0.89%, both relative to the LinearSVR fallback).
+
 ## Prediction intervals
 
 The ensemble's pooled out-of-fold predictions give an honest residual for every training

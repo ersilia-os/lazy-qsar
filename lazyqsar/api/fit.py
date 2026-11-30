@@ -123,6 +123,7 @@ def fit(
     allow_kernel_svm : bool
         Whether the SVM head may be fitted. A kernel SVM stores its support vectors,
         which are training rows, in the checkpoint. When False, no SVM head is fitted.
+        Default True; set it to False for models trained on private data.
     """
     data_dir = os.path.abspath(data_dir)
     model_dir = os.path.abspath(model_dir)

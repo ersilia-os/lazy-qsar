@@ -20,6 +20,7 @@ A Python library for building supervised QSAR models quickly, with minimal confi
   - [LazyClassifier (custom descriptors)](#lazyclassifier-custom-descriptors)
   - [Regression](#regression)
   - [Saving and loading](#saving-and-loading)
+  - [What a checkpoint contains](#what-a-checkpoint-contains)
 - [CLI](#cli)
 - [Running the tests](#running-the-tests)
 - [How It Works](#how-it-works)
@@ -252,6 +253,43 @@ y_hat = model.predict_proba(X=X_test)[:, 1]
 
 For multi-endpoint prediction across multiple model directories, see [Ersilia Model Hub integration](#ersilia-model-hub-integration).
 
+### What a checkpoint contains
+
+A checkpoint holds model parameters and summary statistics: tree splits, coefficients,
+scaler and applicability-domain parameters, calibration and cutoff values, and
+out-of-fold metrics.
+
+The exception is a **kernel support vector machine** (SVM). A kernel SVM predicts by
+comparing each new molecule with its *support vectors*, which are rows of the training
+descriptor matrix, so its ONNX graph has to store them. They are preprocessed (scaled,
+some columns dropped), but the scaling is stored next to them and can be undone, and with
+Morgan fingerprints the stored bits are the fingerprints themselves. The SVM head is
+fitted by default wherever the head selector chooses it: datasets up to 5,000 compounds
+for classification and up to 2,000 for regression.
+
+> **Models trained on private or proprietary data should exclude SVM heads.** A shared
+> checkpoint with a kernel SVM exposes part of its training data, often hundreds of rows.
+
+```python
+model = LazyQSAR(task="classification", allow_kernel_svm=False)
+model = LazyClassifier(allow_kernel_svm=False)        # or LazyRegressor
+```
+
+```bash
+lazyqsar fit --task classification --input $DATA_DIR --output $MODEL_DIR --no_kernel_svm
+```
+
+With `allow_kernel_svm=False` no SVM head is fitted at all, linear or kernel (the linear
+SVM mostly duplicates the linear head), and the other heads are chosen as before. For
+regression up to 2,000 compounds the heads become linear + XGBoost: on the regression
+benchmark, between 600 and 2,000 compounds, that raised RMSE by about 1.3% compared with
+the kernel SVR stack (see "The SVR's size cap" in [docs/regression.md](docs/regression.md)).
+The setting is recorded as `allow_kernel_svm` in every `metadata.json`.
+
+**To check an existing checkpoint**, look for an `svc.onnx` or `svr.onnx` whose
+`svc.json` or `svr.json` has `"use_linear": false`: that head stores training rows. If
+the training data is not public, refit with `allow_kernel_svm=False` before sharing.
+
 ## CLI
 
 All commands are available through the `lazyqsar` entry point.
@@ -265,7 +303,7 @@ lazyqsar fit --task classification --input $DATA_DIR --output $MODEL_DIR --mode 
 lazyqsar fit --task regression     --input $DATA_DIR --output $MODEL_DIR --mode slow
 ```
 
-Pass `--models_txt` to train a subset of tasks (one CSV stem per line); without it, all CSVs in the directory are used.
+Pass `--models_txt` to train a subset of tasks (one CSV stem per line); without it, all CSVs in the directory are used. Pass `--no_kernel_svm` for models trained on private data: it leaves out the SVM head, which stores training rows in the checkpoint (see [What a checkpoint contains](#what-a-checkpoint-contains)).
 
 **Predict:**
 
@@ -295,7 +333,7 @@ order. Checkpoints fitted before v3.5.0 carry no map and keep the older behaviou
 
 LazyQSAR builds an ensemble for each descriptor set through four steps:
 
-1. **Portfolio selection**: the dataset is profiled (sample count, dimensionality, sparsity, class imbalance) and a rule-based selector decides which heads to train. The default portfolio is XGBoost + Random Forest; Linear Models and Support Vector Machines are added automatically for small, high-dimensional, or low-prevalence datasets.
+1. **Portfolio selection**: the dataset is profiled (sample count, dimensionality, sparsity, class imbalance) and a rule-based selector decides which heads to train. The default portfolio is XGBoost + Random Forest; Linear Models and Support Vector Machines are added automatically for small, high-dimensional, or low-prevalence datasets. A kernel SVM stores training rows in the checkpoint, so leave it out for private data with `allow_kernel_svm=False` (see [What a checkpoint contains](#what-a-checkpoint-contains)).
 
 2. **Preprocessing**: a scaler (`StandardScaler`, `RobustScaler`, `MaxAbsScaler`, or `PowerTransformer`) and an optional correlation-based feature reducer are selected automatically from dataset statistics.
 

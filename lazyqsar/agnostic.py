@@ -179,7 +179,8 @@ class LazyClassifier(_AgnosticBase):
         Whether the SVM head may be fitted. A kernel SVM stores its support vectors,
         which are training rows, in the saved ONNX graph, so a shared checkpoint would
         expose part of the training data. When False, no SVM head is fitted at all
-        (neither kernel nor linear).
+        (neither kernel nor linear). Default True; set it to False for models trained
+        on private data.
     """
 
     task = "classification"
@@ -474,7 +475,8 @@ class LazyRegressor(_AgnosticBase):
         Whether the SVR head may be fitted. A kernel SVR stores its support vectors,
         which are training rows, in the saved ONNX graph, so a shared checkpoint would
         expose part of the training data. When False, no SVR head is fitted at all
-        (neither kernel nor linear).
+        (neither kernel nor linear). Default True; set it to False for models trained
+        on private data.
     """
 
     task = "regression"

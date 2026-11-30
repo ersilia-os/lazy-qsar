@@ -301,7 +301,7 @@ class HeadSelector:
             instance.selector_scores_ = scores
             instance.selector_reasons_ = payload.get("reasons", [])
             instance.profile_ = payload.get("profile")
-            # Saves before 3.10 predate the flag; they could always fit an SVM head.
+            # Saves before 3.9.6 predate the flag; they could always fit an SVM head.
             instance.allow_kernel_svm = bool(payload.get("allow_kernel_svm", True))
         logger.debug(f"Portfolio loaded from {directory}: {instance.portfolio}")
         return instance

@@ -1218,7 +1218,7 @@ class LazyClassifierQSAR(_ClassifierPredictMixin, _QSARBase):
         )
 
         obj = cls(mode=mode)
-        # Checkpoints before 3.10 carry no flag; they could always fit an SVM head.
+        # Checkpoints before 3.9.6 carry no flag; they could always fit an SVM head.
         if os.path.isfile(meta_path):
             obj.allow_kernel_svm = bool(_meta.get("allow_kernel_svm", True))
         obj.descriptor_types = descriptor_types
