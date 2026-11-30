@@ -23,8 +23,8 @@ unchanged by default; checkpoints from earlier versions load and predict as befo
   The whole SVM head is then dropped, kernel and linear alike, and the other heads are
   chosen as before. For regression up to 2,000 compounds this gives `lr + xgb`, about
   1.3% higher RMSE than the kernel SVR stack between 600 and 2,000 compounds
-  (`docs/regression.md`). The setting is recorded in every `metadata.json` and
-  `portfolio.json`; files written before 3.9.6 read as `True`.
+  (`docs/regression.md`). The setting is recorded in the checkpoint's `metadata.json`
+  files (task and descriptor level); checkpoints written before 3.9.6 read as `True`.
 - README section "What a checkpoint contains", including how to tell whether an existing
   checkpoint stores training rows.
 - Tests that search every saved ONNX graph for training rows, at feature and SMILES level,
