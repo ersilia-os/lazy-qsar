@@ -1,9 +1,9 @@
-"""``allow_kernel_svm``: the SVM head is fitted only when allowed.
+"""``allow_kernel_svm``: opting out of the SVM head.
 
 A kernel SVM's ONNX graph stores its support vectors, which are training rows, so a
-checkpoint that contains one exposes part of its training data. With the flag off, the
-head selector drops the SVM head (``svc`` or ``svr``) and nothing else changes: the other
-heads are chosen exactly as before.
+checkpoint that contains one exposes part of its training data. The SVM head is on by
+default. With the flag off, the head selector drops it (``svc`` or ``svr``) and nothing
+else changes: the other heads are chosen exactly as before.
 """
 
 import contextlib
@@ -70,6 +70,20 @@ def test_classification_scored_path_drops_only_the_svm(monkeypatch):
     assert denied.selector_scores_["svc"] == 3
 
 
+def test_default_keeps_the_svm_head():
+    # The default must not change any fit: the SVM head stays unless opted out.
+    X, y = _classification_data()
+    clf = ClassifierPortfolio()
+    _quiet(clf.fit, X, y)
+    assert clf.allow_kernel_svm is True
+    assert "svc" in clf.get()
+    X, y = _regression_data()
+    reg = RegressorPortfolio()
+    _quiet(reg.fit, X, y)
+    assert reg.allow_kernel_svm is True
+    assert reg.get() == ["lr", "xgb", "svr"]
+
+
 @pytest.mark.parametrize(
     "n, allowed, denied",
     [
@@ -107,7 +121,7 @@ def test_portfolio_json_without_the_flag_loads_as_allowed(tmp_path):
     _quiet(pf.fit, X, y)
     pf.save(str(tmp_path))
     payload = json.loads((tmp_path / "portfolio.json").read_text())
-    del payload["allow_kernel_svm"]  # a save from before 3.10
+    del payload["allow_kernel_svm"]  # a save from before 3.9.6
     (tmp_path / "portfolio.json").write_text(json.dumps(payload))
     loaded = HeadSelector.load(str(tmp_path))
     assert loaded.allow_kernel_svm is True
@@ -147,7 +161,7 @@ def test_checkpoint_stores_training_rows_only_when_allowed(tmp_path, task, svm_f
     assert svm_file in head_files(tmp_path / "on")
     assert training_rows_in_onnx(tmp_path / "on", _preprocessed(on, X)) > 0
 
-    # The default-to-be: no SVM graph, and no training row anywhere.
+    # Opted out: no SVM graph, and no training row anywhere.
     assert svm_file not in head_files(tmp_path / "off")
     assert training_rows_in_onnx(tmp_path / "off", _preprocessed(off, X)) == 0
 

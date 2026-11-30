@@ -1,8 +1,8 @@
 """``allow_kernel_svm`` end to end, on real molecules in fast mode.
 
 With the flag off, a saved SMILES-level checkpoint has no SVM graph and stores no
-training row anywhere; with it on, a small dataset gets the SVM head back. The flag is
-recorded in the task-level ``metadata.json`` and survives a load.
+training row anywhere; with it on (the default), a small dataset keeps the SVM head. The
+flag is recorded in the task-level ``metadata.json`` and survives a load.
 """
 
 import contextlib
